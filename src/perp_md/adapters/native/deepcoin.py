@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from perp_md.errors import InstrumentUnavailable
+
 from ._common import (
     Any,
     DEEPCOIN_HISTORY_LIMIT,
@@ -21,6 +23,11 @@ from ._common import (
     asyncio,
     number,
 )
+
+
+def check_market(payload: Any) -> None:
+    if isinstance(payload, dict) and str(payload.get("code")) in {"51001", "51002"}:
+        raise InstrumentUnavailable(f"market data API rejected the instrument ({payload['code']})")
 
 
 class DeepcoinAdapter(NativeAdapter):
@@ -52,6 +59,8 @@ class DeepcoinAdapter(NativeAdapter):
                 {"instType": "SWAP", "instId": instrument.symbol},
             ),
         )
+        check_market(oi_payload)
+        check_market(mark_payload)
         oi_rows = _coded_rows(oi_payload, "open-interest snapshot")
         mark_rows = _coded_rows(mark_payload, "mark-price snapshot")
         if len(oi_rows) != 1 or len(mark_rows) != 1:

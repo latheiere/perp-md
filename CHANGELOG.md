@@ -3,6 +3,12 @@
 Notable changes to `perp-md` are recorded here. Releases follow
 [Semantic Versioning](https://semver.org/).
 
+## 0.6.0 - 2026-12-28
+
+- Distinguish explicit market-data instrument rejection from malformed responses.
+- Exclude delayed ticker quantities from current derivative open interest.
+- Read next funding and bounded settlement history over the public market API.
+
 ## 0.5.4 - 2026-10-28
 
 - Refresh optional-provider market catalogs periodically and on unresolved

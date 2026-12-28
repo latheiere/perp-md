@@ -10,7 +10,8 @@ from typing import Any
 from cdm import FundingIntervalKind, FundingIntervalV1, FundingRateKind, TemporalMode
 
 from perp_md.adapters.native import HyperliquidAdapter
-from perp_md.adapters.native._common import BINGX_API_URL, _bingx_row
+from perp_md.adapters.native._common import BINGX_API_URL, _bingx_row, _btse_rows
+from perp_md.adapters.native.deepcoin import check_market as check_deepcoin_market
 from perp_md.errors import (
     DataUnavailable,
     InvalidInstrument,
@@ -642,6 +643,7 @@ class DeepcoinFundingAdapter(NativeFundingAdapter):
         payload = await self.transport.get(
             f"{self.BASE_URL}/funding-rate", {"instId": instrument.symbol}
         )
+        check_deepcoin_market(payload)
         rows = _deepcoin_rows(payload, "funding snapshot")
         if len(rows) != 1:
             raise DataUnavailable("instrument does not resolve to one funding row")
@@ -1066,6 +1068,8 @@ class GrvtFundingAdapter(NativeFundingAdapter):
 
 
 class BtseFundingAdapter(NativeFundingAdapter):
+    BASE_URL = "https://api.btse.com/public-api/market/v1"
+
     def supports(self, instrument: Instrument) -> bool:
         return instrument.venue == "BTSE" and instrument.market_type != "future"
 
@@ -1074,19 +1078,16 @@ class BtseFundingAdapter(NativeFundingAdapter):
 
     async def fetch(self, instrument, history, *, include_history):
         payload = await self.transport.get(
-            "https://api.btse.com/futures/api/v2.1/market_summary",
-            {"symbol": instrument.symbol, "useNewSymbolNaming": "true", "listFullAttributes": "true"},
+            f"{self.BASE_URL}/ticker/24hr", {"symbol": instrument.symbol}
         )
-        rows = payload if isinstance(payload, list) else payload.get("data") if isinstance(payload, dict) else None
-        if not isinstance(rows, list):
-            raise InvalidResponse("provider returned an invalid funding snapshot")
+        rows, _ = _btse_rows(payload, "funding snapshot")
         matches = [row for row in rows if isinstance(row, dict) and row.get("symbol") == instrument.symbol]
         if len(matches) != 1:
             raise DataUnavailable("instrument does not resolve to one funding row")
         row = matches[0]
         retrieved = int(self.clock() * 1_000)
         current = _relative_observation(
-            _integer_timestamp_ms(row.get("fundingTime")),
+            _integer_timestamp_ms(row.get("nextFundingTime")),
             row.get("fundingRate"),
             FundingRateKind.NEXT,
             TemporalMode.NEXT,
@@ -1097,20 +1098,15 @@ class BtseFundingAdapter(NativeFundingAdapter):
         if not include_history:
             return FundingResult(current)
         try:
-            params: dict[str, Any] = {"symbol": instrument.symbol, "count": 500}
-            if history and history.start_ms is not None:
-                params["from"] = history.start_ms
-            if history and history.end_ms is not None:
-                params["to"] = history.end_ms
             payload = await self.transport.get(
-                "https://api.btse.com/futures/api/v2.1/funding_history", params
+                f"{self.BASE_URL}/recentFundingHistory",
+                {"symbol": instrument.symbol, "period": "1M"},
             )
-            rows = payload.get(instrument.symbol) if isinstance(payload, dict) else None
-            if rows is None and isinstance(payload, list):
-                rows = payload
+            rows, _ = _btse_rows(payload, "funding history")
+            if any(row.get("symbol", instrument.symbol) != instrument.symbol for row in rows):
+                raise InvalidResponse("funding history contains another instrument")
             points = _relative_history(
-                rows, "time", "rate", history, timestamp_scale=1_000,
-                retrieved_at_ms=retrieved,
+                rows, "timestamp", "rate", history, retrieved_at_ms=retrieved
             )
             return FundingResult(current, points)
         except Exception as exc:

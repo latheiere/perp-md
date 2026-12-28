@@ -17,6 +17,10 @@ class DataUnavailable(PerpMdError):
     """The requested market datapoint is unsupported or absent."""
 
 
+class InstrumentUnavailable(DataUnavailable):
+    """The market-data endpoint explicitly rejects the native instrument ID."""
+
+
 class InvalidInstrument(PerpMdError):
     """Required caller-supplied instrument metadata is invalid or missing."""
 

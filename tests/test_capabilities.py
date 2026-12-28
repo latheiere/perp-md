@@ -249,14 +249,14 @@ def test_runtime_can_assess_declared_supporting_observation_availability():
 def test_conditional_adapter_requires_explicit_runtime_evidence():
     neutral = descriptor("linear", amount="1")
     unavailable = assess_capability(
-        "DERIBIT",
+        "BITMART",
         DataPointKind.OPEN_INTEREST_NOTIONAL,
         neutral,
         native_identities=identity(),
         temporal_mode=TemporalMode.CURRENT,
     )
     available = assess_capability(
-        "DERIBIT",
+        "BITMART",
         DataPointKind.OPEN_INTEREST_NOTIONAL,
         neutral,
         native_identities=identity(),
@@ -294,11 +294,11 @@ def test_current_funding_interval_capability_tracks_source_evidence(
     assert assessment.status is CapabilityStatus.SUPPORTED
 
 
-def test_documentation_insufficient_open_interest_is_absent_while_funding_remains_declared():
+def test_unusable_open_interest_is_absent_while_funding_remains_declared():
     mappings = [
         mapping
         for mapping in coverage_manifest()["mappings"]
-        if mapping["venue_id"] == "WHITEBIT"
+        if mapping["venue_id"] in {"DERIBIT", "WHITEBIT"}
     ]
     kinds = {
         capability["datapoint"]["kind"]
@@ -465,7 +465,7 @@ def test_manifest_is_deterministic_and_embeds_exact_cdm_wire_contracts():
 
     assert first == second
     assert payload["schema_version"] == "acquisition.coverage/v1"
-    assert payload["producer"] == {"name": "perp-md", "version": "0.5.2"}
+    assert payload["producer"] == {"name": "perp-md", "version": "0.6.0"}
     assert payload["mappings"] == sorted(
         payload["mappings"], key=lambda item: item["mapping_id"]
     )

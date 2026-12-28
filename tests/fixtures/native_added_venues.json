@@ -83,8 +83,8 @@
     "ticker": {"success":true,"code":1,"msg":"Success","time":1700000100000,"data":{"symbol":"BASE-PERP-QUOTE","openInterest":"400"}},
     "mark": {"success":true,"code":1,"msg":"Success","time":1700000100000,"data":[{"symbol":"BASE-PERP-QUOTE","markPrice":"5"}]},
     "malformed": {"success":true,"code":1,"msg":"Success","time":1700000100000,"data":{"symbol":"OTHER","openInterest":"400"}},
-    "funding_current": [{"symbol":"BASE-PERP-QUOTE","fundingRate":"0.0001","fundingTime":1700028800000,"fundingIntervalMinutes":480}],
-    "funding_history": {"BASE-PERP-QUOTE":[{"time":1699971200,"rate":"0.00008","symbol":"BASE-PERP-QUOTE"}]}
+    "funding_current": {"success":true,"code":1,"time":1700000100000,"data":{"symbol":"BASE-PERP-QUOTE","fundingRate":"0.0001","nextFundingTime":1700028800000,"fundingIntervalMinutes":480}},
+    "funding_history": {"success":true,"code":1,"time":1700000100000,"data":[{"timestamp":1699971200000,"rate":"0.00008","symbol":"BASE-PERP-QUOTE"}]}
   },
   "bitfinex": {
     "current": [["tBASEF0:QUOTEF0",1700000100000,null,20,20,null,1,null,1700028800000,0,1,null,0.0001,null,null,20,null,null,100,null,null,null,0.0005,0.0025]],
