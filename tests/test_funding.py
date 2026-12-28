@@ -172,7 +172,7 @@ def test_ranked_native_funding_preserves_current_and_settled_protocol_semantics(
     fixture = ADDED_VENUES[fixture_key]
 
     async def handler(method, url, params):
-        return fixture["funding_history"] if "history" in url or url.endswith("/funding") or url.endswith("/fundings") else fixture["funding_current" if "funding_current" in fixture else "current"]
+        return fixture["funding_history"] if "history" in url.lower() or url.endswith("/funding") or url.endswith("/fundings") else fixture["funding_current" if "funding_current" in fixture else "current"]
 
     result = asyncio.run(
         adapter(StubTransport(handler), lambda: 1_700_000_100).fetch(
@@ -200,7 +200,7 @@ def test_ranked_native_funding_keeps_valid_current_when_history_is_malformed(
     fixture = ADDED_VENUES[fixture_key]
 
     async def handler(method, url, params):
-        if "history" in url or url.endswith("/funding") or url.endswith("/fundings"):
+        if "history" in url.lower() or url.endswith("/funding") or url.endswith("/fundings"):
             return {"unexpected": []}
         return fixture["funding_current" if "funding_current" in fixture else "current"]
 

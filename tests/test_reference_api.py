@@ -115,7 +115,7 @@ def test_runtime_probe_checks_methods_instead_of_module_presence(monkeypatch):
     monkeypatch.setattr(
         ccxt_module.importlib,
         "import_module",
-        lambda name: SimpleNamespace(deribit=lambda config: exchange),
+        lambda name: SimpleNamespace(bitmart=lambda config: exchange),
     )
     adapter = CcxtAdapter()
     subject = reference(
@@ -128,7 +128,7 @@ def test_runtime_probe_checks_methods_instead_of_module_presence(monkeypatch):
     )
 
     features = asyncio.run(
-        adapter.runtime_features(SimpleNamespace(venue="DERIBIT", reference=subject))
+        adapter.runtime_features(SimpleNamespace(venue="BITMART", reference=subject))
     )
 
     assert CCXT_OPEN_INTEREST_FEATURE not in features
@@ -185,20 +185,20 @@ def test_runtime_assessment_hides_adapter_feature_identifiers_from_consumers():
     )
     adapter = Adapter()
     client = OpenInterestClient(
-        adapters={"DERIBIT": adapter},
+        adapters={"BITMART": adapter},
         transport=StubTransport(),
     )
 
     assessment = asyncio.run(
         client.assess_runtime(
-            "DERIBIT",
+            "BITMART",
             subject,
             temporal_mode=TemporalMode.CURRENT,
         )
     )
     repeated = asyncio.run(
         client.assess_runtime(
-            "DERIBIT",
+            "BITMART",
             subject,
             temporal_mode=TemporalMode.CURRENT,
         )

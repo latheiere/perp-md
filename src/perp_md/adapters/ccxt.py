@@ -65,7 +65,7 @@ DEFAULT_EXCHANGE_IDS = {
 HTX_HISTORY_INTERVAL_SECONDS = 3_600
 HTX_HISTORY_LIMIT = 200
 HTX_MAX_HISTORY_DAYS = 8
-UNUSABLE_OPEN_INTEREST_PROVIDERS = frozenset({"WEEX"})
+UNUSABLE_OPEN_INTEREST_PROVIDERS = frozenset({"WEEX", "DERIBIT"})
 
 
 @dataclass
@@ -122,6 +122,8 @@ class CcxtAdapter:
     async def runtime_features(self, instrument: Instrument) -> frozenset[str]:
         """Probe exact optional-runtime methods without loading a market catalog."""
 
+        if instrument.venue == "DERIBIT":
+            return frozenset()
         try:
             exchange, owned = self._runtime_exchange(instrument)
         except AdapterUnavailable:
@@ -155,6 +157,8 @@ class CcxtAdapter:
         try:
             if instrument.venue == "COINBASE":
                 return await self._coinbase(instrument)
+            if instrument.venue == "DERIBIT":
+                raise DataUnavailable("open interest is published with an eight-hour delay")
             if not self.capabilities(instrument).current:
                 raise DataUnavailable("open interest is not supported for this venue")
             exchange, symbol = await self._market(instrument)

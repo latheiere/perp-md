@@ -7,12 +7,9 @@
 Typed, asynchronous acquisition of perpetual-market open interest and funding
 for Python applications.
 
-Release `0.5.4` refreshes optional-provider market catalogs after fifteen
-minutes and refreshes unresolved native identities at most once per venue
-per minute. Catalog retention is bounded by bytes and venue count. Expiry
-releases idle clients without another request; in-flight acquisition finishes
-before its retired client closes. Completed HTTP responses retain their
-three-second expiry and identical pending requests remain shared.
+Release `0.6.0` separates explicit instrument rejection from malformed
+responses, excludes delayed open interest from current acquisition, and
+uses public ticker and recent-history endpoints for next-rate funding.
 
 `perp-md` turns provider-independent
 [CDM instrument references](https://github.com/latheiere/crypto-derivative-markets)

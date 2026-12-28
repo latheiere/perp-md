@@ -1,5 +1,17 @@
 # Public contract
 
+## Availability and freshness
+
+An explicit venue rejection of a native market identity raises
+`InstrumentUnavailable`, a subtype of `DataUnavailable`. Other provider
+errors retain their original semantics. Callers can retry the exact identity
+on the next cycle without synthesizing a replacement or delisting the market.
+
+Tickers documented to publish open interest eight hours late cannot supply
+a current observation. Funding remains independently selectable. The public
+next-rate adapter reads the next funding time in milliseconds and filters the
+bounded recent month of settled history to the requested interval.
+
 ## Instrument identity
 
 The primary service-facing input is `cdm.InstrumentReferenceV1`. It keeps the

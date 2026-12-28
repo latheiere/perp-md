@@ -1598,7 +1598,7 @@ def _optional_mapping(
         if provider == "COINBASE"
         else _CCXT_RUNTIME
     )
-    open_interest_usable = provider != "WEEX"
+    open_interest_usable = provider not in {"WEEX", "DERIBIT"}
     amount_is_base = False
     base = (
         (
@@ -1805,8 +1805,6 @@ _OPTIONAL_PRODUCT_FAMILIES = (
 
 _OPTIONAL_FUTURE_FAMILIES = (
     ("BITGET", "inverse", "coin-m", "COIN-M"),
-    ("DERIBIT", "linear", "linear", "LINEAR"),
-    ("DERIBIT", "inverse", "reversed", "REVERSED"),
 )
 
 
